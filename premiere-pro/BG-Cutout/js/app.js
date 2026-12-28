@@ -88,12 +88,24 @@
         }
     }
 
+    function getProjectDir() {
+        return new Promise(function (resolve) {
+            if (!cs.isHosted()) { resolve(""); return; }
+            cs.evalScript("ben3_getProjectDir()", function (raw) {
+                try {
+                    var res = JSON.parse(raw);
+                    resolve(res && res.ok ? (res.projectDir || "") : "");
+                } catch (e) { resolve(""); }
+            });
+        });
+    }
+
     function updateOutNamePreview() {
         if (!state.clip) { return; }
         var ext = $("optBackground").value === "alpha" ? ".mov" : ".mp4";
         var suf = ($("optSuffix").value || "_noBG").trim() || "_noBG";
         var base = state.clip.clipName.replace(/\.[^.]+$/, "");
-        $("fileOut").textContent = "→ " + base + suf + ext + "  (Media Pool)";
+        $("fileOut").textContent = "→ BG Cutouts\\" + base + suf + ext;
     }
 
     function applyHostSkin() {
@@ -232,7 +244,7 @@
     function importToMediaPool(filePath) {
         return new Promise(function (resolve) {
             if (!cs.isHosted()) {
-                resolve({ ok: true, binName: "BEN3 Cutouts", standalone: true });
+                resolve({ ok: true, binName: "BG Cutouts", standalone: true });
                 return;
             }
             var escaped = filePath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
@@ -260,20 +272,23 @@
             setEngine("is-booting", "");
             setProgress(true, "Preparing clip…", 0.08);
 
-            pipeline.runFullPipeline({
-                mediaPath: state.clip.mediaPath,
-                clipName: state.clip.clipName,
-                sourceIn: trim.start,
-                duration: trim.duration,
-                settings: {
-                    suffix: $("optSuffix").value || "_noBG",
-                    background: $("optBackground").value,
-                    temporal_smoothing: parseFloat($("optSmooth").value) || 0,
-                    mask_offset: parseInt($("optOffset").value, 10) || 0,
-                    mask_blur: parseInt($("optBlur").value, 10) || 0
-                }
-            }, function (evt) {
-                setProgress(true, evt.message, evt.progress);
+            getProjectDir().then(function (projectDir) {
+                return pipeline.runFullPipeline({
+                    mediaPath: state.clip.mediaPath,
+                    clipName: state.clip.clipName,
+                    projectDir: projectDir,
+                    sourceIn: trim.start,
+                    duration: trim.duration,
+                    settings: {
+                        suffix: $("optSuffix").value || "_noBG",
+                        background: $("optBackground").value,
+                        temporal_smoothing: parseFloat($("optSmooth").value) || 0,
+                        mask_offset: parseInt($("optOffset").value, 10) || 0,
+                        mask_blur: parseInt($("optBlur").value, 10) || 0
+                    }
+                }, function (evt) {
+                    setProgress(true, evt.message, evt.progress);
+                });
             }).then(function (res) {
                 state.lastOutputPath = res.filePath;
                 setProgress(true, "Adding to Media Pool…", 0.97);

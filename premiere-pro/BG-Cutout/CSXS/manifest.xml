@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="12.0" ExtensionBundleId="com.ben3.bgremover" ExtensionBundleVersion="2.0.1" ExtensionBundleName="BEN3 Cutout" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="12.0" ExtensionBundleId="com.editing.bgcutout" ExtensionBundleVersion="2.1.0" ExtensionBundleName="BG Cutout" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="com.ben3.bgremover.panel" Version="2.0.1"/>
+    <Extension Id="com.editing.bgcutout.panel" Version="2.1.0"/>
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -15,7 +15,7 @@
     </RequiredRuntimeList>
   </ExecutionEnvironment>
   <DispatchInfoList>
-    <Extension Id="com.ben3.bgremover.panel">
+    <Extension Id="com.editing.bgcutout.panel">
       <DispatchInfo>
         <Resources>
           <MainPath>./index.html</MainPath>
@@ -32,7 +32,7 @@
         </Lifecycle>
         <UI>
           <Type>Panel</Type>
-          <Menu>BEN3 Cutout</Menu>
+          <Menu>BG Cutout</Menu>
           <Geometry>
             <Size>
               <Height>260</Height>

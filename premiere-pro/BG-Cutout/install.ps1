@@ -1,12 +1,19 @@
-# Installs BEN3 Cutout CEP panel into Premiere Pro 2025 (per-user, no Administrator required).
+# Installs BG Cutout CEP panel into Premiere Pro 2025 (per-user, no Administrator required).
 $ErrorActionPreference = "Stop"
 
 $srcDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $extRoot = Join-Path $env:APPDATA "Adobe\CEP\extensions"
-$destDir = Join-Path $extRoot "com.ben3.bgremover"
+$oldDir = Join-Path $extRoot "com.ben3.bgremover"
+$destDir = Join-Path $extRoot "com.editing.bgcutout"
 
-Write-Output "=== Installing BEN3 Cutout CEP Panel ==="
+Write-Output "=== Installing BG Cutout CEP Panel ==="
 New-Item -ItemType Directory -Path $extRoot -Force | Out-Null
+
+# Remove previous extension ID if upgrading from v1/v2.0
+if (Test-Path $oldDir) {
+    Remove-Item $oldDir -Recurse -Force
+    Write-Output "Removed old panel: $oldDir"
+}
 
 if (Test-Path $destDir) {
     Remove-Item $destDir -Recurse -Force
@@ -33,4 +40,4 @@ Write-Output "Set HKCU:\Software\Adobe\CSXS.12\PlayerDebugMode = 1"
 
 Write-Output ""
 Write-Output "Done! Restart Premiere Pro 2025, then open:"
-Write-Output "  Window -> Extensions -> BEN3 Cutout"
+Write-Output "  Window -> Extensions -> BG Cutout"

@@ -47,6 +47,30 @@ function uniqueOutputPath(dir, baseName, suffix, ext) {
     return path.join(dir, baseName + suffix + "_" + Date.now() + ext);
 }
 
+/**
+ * Safely move a file even across different Windows drives (handles EXDEV).
+ */
+function moveFileSafe(src, dst) {
+    ensureDir(path.dirname(dst));
+    try {
+        fs.renameSync(src, dst);
+    } catch (err) {
+        if (err && err.code === "EXDEV") {
+            fs.copyFileSync(src, dst);
+            try { fs.unlinkSync(src); } catch (e) {}
+        } else {
+            throw err;
+        }
+    }
+}
+
+function resolveOutputDir(projectDir, mediaPath) {
+    var base = (projectDir && fs.existsSync(projectDir))
+        ? projectDir
+        : path.dirname(mediaPath);
+    return path.join(base, "BG Cutouts");
+}
+
 function parseFpsRatio(ratioStr) {
     if (!ratioStr || typeof ratioStr !== "string") { return 0; }
     var parts = ratioStr.split("/");
@@ -379,10 +403,12 @@ function runFullPipeline(params, onProgress) {
     var safeBase = sanitizeName(rawBase);
     var stamp = Date.now().toString().slice(-6);
     var stagedMp4 = path.join(config.stagingDir, safeBase + "_" + stamp + ".mp4");
-    var tempPrefix = "video/_ben3_tmp_" + stamp;
+    var tempPrefix = "video/_bgcutout_tmp_" + stamp;
+    var destDir = resolveOutputDir(params.projectDir, mediaPath);
 
     ensureDir(config.stagingDir);
     ensureDir(config.outputVideoDir);
+    ensureDir(destDir);
 
     function emit(msg, pct) {
         if (typeof onProgress === "function") {
@@ -419,20 +445,25 @@ function runFullPipeline(params, onProgress) {
         return queueAndWait(promptObj, config.comfyUrl, emit, durationSec);
     }).then(function (job) {
         jobResult = job;
-        emit("Saving " + rawBase + suffix + ext + "…", 0.94);
-        finalPath = uniqueOutputPath(config.outputVideoDir, safeBase, suffix, ext);
-        fs.renameSync(job.rawPath, finalPath);
+        emit("Saving to BG Cutouts…", 0.94);
+        finalPath = uniqueOutputPath(destDir, safeBase, suffix, ext);
+        // Move out of ComfyUI's output folder so it never pollutes it (safe across drives).
+        moveFileSafe(job.rawPath, finalPath);
         return probeMedia(finalPath);
     }).then(function (outProbe) {
         try { if (fs.existsSync(stagedMp4)) { fs.unlinkSync(stagedMp4); } } catch (e) {}
         return {
             filePath: finalPath,
             fileName: path.basename(finalPath),
+            outputDir: destDir,
             elapsedSec: jobResult.elapsedSec,
             probe: outProbe
         };
     }).catch(function (err) {
         try { if (fs.existsSync(stagedMp4)) { fs.unlinkSync(stagedMp4); } } catch (e) {}
+        if (jobResult && jobResult.rawPath && fs.existsSync(jobResult.rawPath)) {
+            try { fs.unlinkSync(jobResult.rawPath); } catch (e) {}
+        }
         throw err;
     });
 }

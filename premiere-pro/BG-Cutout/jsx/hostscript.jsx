@@ -164,14 +164,33 @@ function ben3_getTimelineSelection() {
 }
 
 /**
- * Import the processed clip into the "BEN3 Cutouts" bin in the Media Pool.
+ * Return the folder containing the active Premiere Pro project file (.prproj).
+ */
+function ben3_getProjectDir() {
+    try {
+        if (!app.project || !app.project.path || app.project.path === "") {
+            return _ben3_json({ ok: false, error: "Project not saved yet." });
+        }
+        var f = new File(app.project.path);
+        var dir = (f.parent && f.parent.fsName) ? f.parent.fsName : "";
+        if (!dir) {
+            return _ben3_json({ ok: false, error: "Could not resolve project folder." });
+        }
+        return _ben3_json({ ok: true, projectDir: dir, projectName: f.name || "" });
+    } catch (err) {
+        return _ben3_err("Project path error: " + err.toString());
+    }
+}
+
+/**
+ * Import the processed clip into the "BG Cutouts" bin in the Media Pool.
  */
 function ben3_importToPool(filePath) {
     try {
         if (!app.project) {
             return _ben3_err("No project open in Premiere Pro.");
         }
-        var binName = "BEN3 Cutouts";
+        var binName = "BG Cutouts";
         var bin = _ben3_findOrCreateBin(binName);
         var existing = _ben3_findItemByPath(bin, filePath);
         if (existing) {
