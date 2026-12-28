@@ -1,4 +1,4 @@
-# Custom Editing Extensions
+﻿# Editing Extensions
 
 A hub of lightweight, local-first extensions and plugins for video editing workflows.
 
@@ -11,9 +11,9 @@ A hub of lightweight, local-first extensions and plugins for video editing workf
 ## Repository Layout
 
 ```text
-custom-editing-extensions/
-├── premiere-pro/
-│   └── BG-Cutout/          # Extension source, install script, and docs
-└── releases/
-    └── BG-Cutout-v2.1.0.zip
+Editing-Extensions/
+â”œâ”€â”€ premiere-pro/
+â”‚   â””â”€â”€ BG-Cutout/          # Extension source, install script, and docs
+â””â”€â”€ releases/
+    â””â”€â”€ BG-Cutout-v2.1.0.zip
 ```
